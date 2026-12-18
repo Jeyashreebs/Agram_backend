@@ -1,5 +1,6 @@
 import "dotenv/config";
-import { createInterface, emitKeypressEvents } from "node:readline";
+import { emitKeypressEvents } from "node:readline";
+import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { prisma } from "../src/db/prisma.js";
 import { hashAdminPassword } from "../src/admin-auth.js";
