@@ -11,15 +11,16 @@ import {
 import { prisma } from "./db/prisma.js";
 
 const app = express();
-const frontendUrl = new URL(process.env.FRONTEND_ORIGIN || "http://localhost:5173");
-const frontendOrigin = frontendUrl.origin;
-const allowedFrontendOrigins = new Set([frontendOrigin]);
-if (
-  process.env.NODE_ENV !== "production" &&
-  ["localhost", "127.0.0.1"].includes(frontendUrl.hostname)
-) {
-  for (const hostname of ["localhost", "127.0.0.1"]) {
-    allowedFrontendOrigins.add(`${frontendUrl.protocol}//${hostname}${frontendUrl.port ? `:${frontendUrl.port}` : ""}`);
+const configuredFrontendOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const allowedFrontendOrigins = new Set(["https://agram-frontend-1.vercel.app"]);
+for (const configuredOrigin of configuredFrontendOrigins) {
+  try {
+    allowedFrontendOrigins.add(new URL(configuredOrigin).origin);
+  } catch {
+    console.error("Ignoring invalid FRONTEND_ORIGIN:", configuredOrigin);
   }
 }
 const sessionDurationMs = 8 * 60 * 60 * 1000;
